@@ -1,3 +1,12 @@
+# Collected static files, uploads and the Tailwind program
+/static/
+/media/
+/.django_tailwind_cli/
+/frontend/css/
+
+# Database dumps from `just pg_dump`
+*.dump
+
 local_things*
 
 # Use '.git/info/exclude' to exclude user-specific files from git tracking in the current repo.
