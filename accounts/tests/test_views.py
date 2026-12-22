@@ -120,7 +120,7 @@ class CustomUserUpdateViewTest(TestCase):
 
     def test_url_redirects_non_authenticated_user(self):
         """
-        URL "/accounts/1/edit/" should redirect for non-authenticated user.
+        URL "/accounts/<pk>/edit/" should redirect for non-authenticated user.
         """
         response = self.client.get(
             reverse(
@@ -130,7 +130,7 @@ class CustomUserUpdateViewTest(TestCase):
         )
         self.assertRedirects(
             response,
-            "/accounts/login/" + "?next=" + "/accounts/1/edit/",
+            f"/accounts/login/?next=/accounts/{self.a_test_user.pk}/edit/",
             status_code=302,
             target_status_code=200,
             fetch_redirect_response=True,
@@ -214,7 +214,7 @@ class CustomUserDetailViewTest(TestCase):
 
     def test_url_redirects_non_authenticated_user(self):
         """
-        URL "/accounts/1/edit/" should redirect for non-authenticated user.
+        URL "/accounts/<pk>/detail/" should redirect for non-authenticated user.
         """
         response = self.client.get(
             reverse(
@@ -224,7 +224,7 @@ class CustomUserDetailViewTest(TestCase):
         )
         self.assertRedirects(
             response,
-            "/accounts/login/" + "?next=" + "/accounts/1/detail/",
+            f"/accounts/login/?next=/accounts/{self.a_test_user.pk}/detail/",
             status_code=302,
             target_status_code=200,
             fetch_redirect_response=True,

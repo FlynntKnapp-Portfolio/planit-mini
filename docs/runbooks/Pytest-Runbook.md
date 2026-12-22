@@ -191,7 +191,7 @@ Pytest will open a debugger when a test fails.
 
 ### 3.4. Markers (slow / e2e / etc.)
 
-If there are custom markers defined in `pytest.ini` (for example: `slow`, `e2e`, `integration`), you can:
+If there are custom markers defined in `pyproject.toml` (for example: `slow`, `e2e`, `integration`), you can:
 
 * Run only marked tests:
 
@@ -206,7 +206,7 @@ If there are custom markers defined in `pytest.ini` (for example: `slow`, `e2e`,
   pytest -m "not slow"
   ```
 
-If pytest complains about “unknown marker”, add the marker to `pytest.ini` under `markers =` (or remove it from the test).
+If pytest complains about “unknown marker”, add the marker to `pyproject.toml` under `[tool.pytest.ini_options]`, in `markers` (or remove it from the test).
 
 ---
 
