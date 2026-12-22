@@ -1,12 +1,10 @@
 # Plan-It Mini
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/FlynntKnapp/planit-mini/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/FlynntKnapp/planit-mini/tree/main)
-
 Plan-It Mini is a small, focused maintenance planner for home labs and small fleets.
 
 You’ll define assets (Pis, servers, laptops), attach maintenance templates (monthly OS patches, weekly backup verification), generate scheduled work orders, and capture completion evidence as activities.
 
-This repo currently contains a solid **Django + Celery + DRF-ready scaffold** with a custom user model, CI, and environment wiring. The asset/work domain models and API are intentionally being built in small, testable steps (see `TODO.md`).
+The assets, work orders, admin and REST API are built. It is now being extended into a ticketing and fleet tracker for hardware, software and services.
 
 ---
 
@@ -38,16 +36,16 @@ This repo currently contains a solid **Django + Celery + DRF-ready scaffold** wi
 
 ## Project Status
 
-**Status:** early WIP.
+**Status:** in active development.
 
-Right now, Plan-It Mini is:
+Working today:
 
-- A working Django project using a custom user model and auth flows.
-- Wired for Celery + `django-celery-beat`, Redis, and DRF (settings-level).
-- Running basic CI via CircleCI (flake8 + `accounts` coverage).
-- Prepared for Heroku deployment with production settings and a Procfile.
+- Custom user model, sign-up and login.
+- Asset, maintenance task, work order and activity models, with a tuned Django admin.
+- REST API with filters, search, ordering and pagination.
+- pytest test suite and demo data (`python manage.py seed_demo_data`).
 
-The **asset/maintenance domain models**, **DRF API**, **Celery work-order generator**, and **full pytest test suite** are still to come and are tracked in detail in [`TODO.md`](./TODO.md).
+Known gaps are listed under [Planned roadmap](#planned-roadmap).
 
 ---
 
@@ -130,30 +128,15 @@ The **asset/maintenance domain models**, **DRF API**, **Celery work-order genera
 
 ### Planned roadmap
 
-All of this is designed but not yet built — see `TODO.md` for the full checkbox view.
+In order:
 
-- Asset domain:
-  - `FormFactor`, `OS`, `Application`, `Project`, `Asset` with M2M to `Application`.
-- Work domain:
-  - `MaintenanceTask` templates with cadence (weekly/monthly).
-  - `WorkOrder` instances with due dates & status.
-  - `ActivityInstance` records of what was done and when.
-- DRF API:
-  - ModelViewSets and serializers for assets, tasks, work orders, and activities.
-  - Filters, search, ordering, and pagination.
-  - Role-based permissions (`maintenance_viewer` vs `maintenance_manager`).
-- Celery:
-  - Recurring generator task to create `WorkOrder`s from `MaintenanceTask.cadence`.
-  - Optional healthcheck task to flag overdue work and create “checked” activities.
-- Testing:
-  - `pytest` + `pytest-django` + `pytest-cov`.
-  - Factories for all domain models + users.
-  - Coverage gate at 95–100% on domain apps.
-- Infra:
-  - CircleCI with Postgres + Redis services and full-project test coverage.
-  - Heroku deployment flow with `runtime.txt` and `requirements.txt`.
-  - Docker + `docker-compose` for local development.
-  - Optional self-hosting on a Raspberry Pi.
+1. Move onto a Docker-based project template and current package versions.
+2. Self-hosted CI/CD, deploying to a Raspberry Pi.
+3. Tighter access rules for workspaces and the API.
+4. Tickets for any maintenance or development work.
+5. Richer device records, software versions per device, and services.
+6. Recurring maintenance that creates its own tickets.
+7. A dashboard and phone-friendly pages.
 
 ---
 
@@ -161,10 +144,10 @@ All of this is designed but not yet built — see `TODO.md` for the full checkbo
 
 - **Language:** Python 3.12
 - **Web framework:** Django
-- **API layer:** Django REST Framework (configured, API still WIP)
+- **API layer:** Django REST Framework (see `docs/API.md`)
 - **Task queue:** Celery
 - **Scheduling:** `django-celery-beat`
-- **Cache/broker (planned):** Redis
+- **Cache/broker:** Redis
 - **Storage (optional):** AWS S3 via `django-storages`
 - **Database:**
   - Dev: SQLite (via `dev.py`)
@@ -182,10 +165,11 @@ High-level structure:
 ```text
 planit-mini/
 ├─ accounts/            # Custom user model, forms, views, admin, create_user command
-├─ assets/              # (Planned) asset domain models & admin
-├─ work/                # (Planned) maintenance/work-order domain models & admin
+├─ assets/              # Asset models & admin
+├─ work/                # Maintenance task, work order and activity models & admin
+├─ api/                 # REST API: serializers, views, permissions
 ├─ base/                # Shared abstract models (CreatedUpdatedBase, Note)
-├─ core/                # (Reserved for healthchecks, core views, etc.)
+├─ core/                # Workspaces, memberships and demo data
 ├─ config/
 │  ├─ settings/
 │  │  ├─ base.py
@@ -220,7 +204,7 @@ planit-mini/
 
 ```bash
 # Clone the repo
-git clone https://github.com/FlynntKnapp/planit-mini.git
+git clone https://github.com/FlynntKnapp-Portfolio/planit-mini.git
 cd planit-mini
 
 # Install dependencies
@@ -266,7 +250,7 @@ Admin is at: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
 
 ### Running tests & linting
 
-Right now, coverage is focused on the Django test runner; pytest is planned.
+The test suite uses pytest: `pipenv run pytest`.
 
 ```bash
 # Lint imports (isort dry-run)
@@ -351,8 +335,6 @@ CI is handled by CircleCI via `.circleci/config.yml`:
   * `pipenv run flake8 .`
   * `pipenv run coverage run` for `accounts` tests, with `--fail-under=80`.
   * `pipenv run coverage report`.
-
-The README includes the live status badge at the top.
 
 Future work (see `TODO.md`):
 

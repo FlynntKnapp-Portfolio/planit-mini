@@ -1,5 +1,5 @@
 # `planit-mini` GitHub Repo
-- [https://github.com/FlynntKnapp/planit-mini](https://github.com/FlynntKnapp/planit-mini)
+- [https://github.com/FlynntKnapp-Portfolio/planit-mini](https://github.com/FlynntKnapp-Portfolio/planit-mini)
 
 > Template notes (what’s already there):  
 > • Generated from **DjangoStarter-heroku** (CustomUser, DEV/PROD settings, Pipenv, Procfile)  
