@@ -72,6 +72,4 @@ def test_post_migrate_signal_creates_groups():
     )
 
     for name in GROUP_NAMES:
-        assert Group.objects.filter(
-            name=name
-        ).exists(), f"Group {name} was not created via post_migrate"
+        assert Group.objects.filter(name=name).exists(), f"Group {name} was not created via post_migrate"

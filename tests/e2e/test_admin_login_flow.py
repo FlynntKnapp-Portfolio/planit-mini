@@ -88,8 +88,7 @@ def test_superuser_stays_logged_in_to_admin(tmp_path):
 
             # Assert we did not get bounced to admin login already
             assert "/admin/login/" not in page.url, (
-                "Already got redirected to admin login when visiting /admin/. "
-                f"URL was: {page.url}"
+                f"Already got redirected to admin login when visiting /admin/. URL was: {page.url}"
             )
 
             # 4. Try to go directly to CustomUser changelist
@@ -98,10 +97,7 @@ def test_superuser_stays_logged_in_to_admin(tmp_path):
             print("CustomUser target URL:", page.url)
 
             # 5. Check if we were redirected back to login with ?next=
-            redirected_to_login = (
-                "/admin/login/" in page.url
-                and "next=/admin/accounts/customuser/" in page.url
-            )
+            redirected_to_login = "/admin/login/" in page.url and "next=/admin/accounts/customuser/" in page.url
 
             # This is the bug condition we care about:
             assert not redirected_to_login, (

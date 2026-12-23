@@ -5,7 +5,7 @@
 * `development.py`:
 
 ```python
-SECRET_KEY = os.environ.get('SECRET_KEY', "mm8cx0al6wo$$0hhv3&eevzsst9dbw&(5p$#9k(1rx%e@j+=$l")
+SECRET_KEY = os.environ.get("SECRET_KEY", "mm8cx0al6wo$$0hhv3&eevzsst9dbw&(5p$#9k(1rx%e@j+=$l")
 ```
 
 ## `SECRET_KEY` DOES NOT EXIST IN Environment Variables

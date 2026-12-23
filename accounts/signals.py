@@ -30,6 +30,4 @@ def create_maintenance_groups(sender, **kwargs) -> None:
 
 
 def connect_signals():
-    post_migrate.connect(
-        create_maintenance_groups, dispatch_uid="create_maintenance_groups"
-    )
+    post_migrate.connect(create_maintenance_groups, dispatch_uid="create_maintenance_groups")

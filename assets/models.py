@@ -40,9 +40,7 @@ class Application(models.Model):
 
 
 class Project(models.Model):
-    workspace = models.ForeignKey(
-        Workspace, on_delete=models.CASCADE, related_name="projects"
-    )
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="projects")
     name = models.CharField(max_length=120)
     description = models.TextField(blank=True)
     slug = models.SlugField()
@@ -56,12 +54,8 @@ class Project(models.Model):
 
 
 class Asset(models.Model):
-    workspace = models.ForeignKey(
-        Workspace, on_delete=models.CASCADE, related_name="assets"
-    )
-    project = models.ForeignKey(
-        Project, null=True, blank=True, on_delete=models.SET_NULL, related_name="assets"
-    )
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="assets")
+    project = models.ForeignKey(Project, null=True, blank=True, on_delete=models.SET_NULL, related_name="assets")
     KIND_CHOICES = [("PI", "Raspberry Pi"), ("SRV", "Server"), ("LAP", "Laptop")]
     name = models.CharField(max_length=120)
     kind = models.CharField(max_length=3, choices=KIND_CHOICES)

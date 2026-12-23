@@ -7,9 +7,7 @@ from core.models import Workspace
 
 
 class MaintenanceTask(models.Model):
-    workspace = models.ForeignKey(
-        Workspace, on_delete=models.CASCADE, related_name="tasks"
-    )
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="tasks")
     name = models.CharField(max_length=120)  # unique per workspace
     cadence = models.CharField(max_length=30)  # "monthly", "weekly"
     description = models.TextField(blank=True)
@@ -17,10 +15,7 @@ class MaintenanceTask(models.Model):
         blank=True,
         null=True,
         default=dict,
-        help_text=(
-            "Optional thresholds for this task, e.g. "
-            '{"max_days_overdue": 7, "window": "30d"}'
-        ),
+        help_text=('Optional thresholds for this task, e.g. {"max_days_overdue": 7, "window": "30d"}'),
     )
 
     class Meta:
@@ -31,15 +26,9 @@ class MaintenanceTask(models.Model):
 
 
 class WorkOrder(models.Model):
-    workspace = models.ForeignKey(
-        Workspace, on_delete=models.CASCADE, related_name="workorders"
-    )
-    asset = models.ForeignKey(
-        "assets.Asset", on_delete=models.CASCADE, related_name="workorders"
-    )
-    task = models.ForeignKey(
-        MaintenanceTask, on_delete=models.PROTECT, related_name="workorders"
-    )
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="workorders")
+    asset = models.ForeignKey("assets.Asset", on_delete=models.CASCADE, related_name="workorders")
+    task = models.ForeignKey(MaintenanceTask, on_delete=models.PROTECT, related_name="workorders")
     due = models.DateTimeField()
     STATUS = [("open", "Open"), ("done", "Done"), ("cancelled", "Cancelled")]
     status = models.CharField(max_length=10, choices=STATUS, default="open")
@@ -70,9 +59,7 @@ class WorkOrder(models.Model):
 
 
 class ActivityInstance(models.Model):
-    workspace = models.ForeignKey(
-        Workspace, on_delete=models.CASCADE, related_name="activities"
-    )
+    workspace = models.ForeignKey(Workspace, on_delete=models.CASCADE, related_name="activities")
     work_order = models.ForeignKey(
         WorkOrder,
         null=True,
@@ -80,9 +67,7 @@ class ActivityInstance(models.Model):
         on_delete=models.SET_NULL,
         related_name="activities",
     )
-    asset = models.ForeignKey(
-        "assets.Asset", on_delete=models.CASCADE, related_name="activities"
-    )
+    asset = models.ForeignKey("assets.Asset", on_delete=models.CASCADE, related_name="activities")
     KIND = [
         ("checked", "Checked"),
         ("patched", "Patched"),
@@ -107,6 +92,4 @@ class ActivityInstance(models.Model):
     )
 
     def __str__(self) -> str:
-        return (
-            f"{self.get_kind_display()} on {self.asset} at {self.occurred_at:%Y-%m-%d}"
-        )
+        return f"{self.get_kind_display()} on {self.asset} at {self.occurred_at:%Y-%m-%d}"

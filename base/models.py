@@ -68,10 +68,7 @@ class Note(CreatedUpdatedBase):
         return self.content[:30] + ("..." if len(self.content) > 30 else "")
 
     def __str__(self):
-        return (
-            f"{self.title} - {self.content[:50]}"
-            f"{'...' if len(self.content) > 50 else ''}"
-        )
+        return f"{self.title} - {self.content[:50]}{'...' if len(self.content) > 50 else ''}"
 
     class Meta:
         # Use `abstract = True` to make this model an abstract base class which doesn't

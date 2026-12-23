@@ -10,10 +10,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "model_args",
             nargs="+",
-            help=(
-                'Model to inspect: either "app_label.ModelName" '
-                "or two args: app_label model_name"
-            ),
+            help=('Model to inspect: either "app_label.ModelName" or two args: app_label model_name'),
         )
 
     def handle(self, *args, **options):
@@ -24,9 +21,7 @@ class Command(BaseCommand):
             try:
                 app_label, model_name = model_args[0].split(".", 1)
             except ValueError:
-                raise CommandError(
-                    "When using a single argument, it must be 'app_label.ModelName'"
-                )
+                raise CommandError("When using a single argument, it must be 'app_label.ModelName'")
         elif len(model_args) == 2:
             app_label, model_name = model_args
         else:
