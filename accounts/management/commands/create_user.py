@@ -65,6 +65,7 @@ python manage.py create_user --create user --update-existing
 # Use a different .env path
 python manage.py create_user --dotenv ./config/local.env
 """
+
 import os
 from pathlib import Path
 from typing import Dict, Tuple
@@ -146,15 +147,11 @@ class Command(BaseCommand):
 
         # 2) Create or update a superuser if requested
         if options["create"] in ("su", "both"):
-            created_anything |= self._create_superuser(
-                update_existing=options["update_existing"]
-            )
+            created_anything |= self._create_superuser(update_existing=options["update_existing"])
 
         # 3) Create or update a regular user if requested
         if options["create"] in ("user", "both"):
-            created_anything |= self._create_regular_user(
-                update_existing=options["update_existing"]
-            )
+            created_anything |= self._create_regular_user(update_existing=options["update_existing"])
 
         # 4) If neither branch did anything, say so to avoid silent runs
         if not created_anything:
@@ -251,20 +248,13 @@ class Command(BaseCommand):
                 if changed:
                     # save(update_fields=None) => save all fields with tracked changes
                     user.save(update_fields=None)
-                    self.stdout.write(
-                        self.style.SUCCESS(f"Updated existing user '{username}'")
-                    )
+                    self.stdout.write(self.style.SUCCESS(f"Updated existing user '{username}'"))
                 else:
-                    self.stdout.write(
-                        self.style.WARNING(f"No changes for existing user '{username}'")
-                    )
+                    self.stdout.write(self.style.WARNING(f"No changes for existing user '{username}'"))
             else:
                 # User exists and we were asked NOT to update: tell the operator how to proceed # noqa: E501
                 self.stdout.write(
-                    self.style.WARNING(
-                        f"User '{username}' already exists. "
-                        f"(use --update-existing to modify)"
-                    )
+                    self.style.WARNING(f"User '{username}' already exists. (use --update-existing to modify)")
                 )
             return False  # not created
 
@@ -285,9 +275,7 @@ class Command(BaseCommand):
         Read SU env vars and ensure the account has superuser/staff/accepted flags.
         """
         username, email, password, extras = self._read_env(SU_VARS)
-        extras.update(
-            {"is_superuser": True, "is_staff": True, "registration_accepted": True}
-        )
+        extras.update({"is_superuser": True, "is_staff": True, "registration_accepted": True})
         # If an existing user isn't a superuser, --update-existing will elevate it.
         return self._ensure_user(
             username=username,

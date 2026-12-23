@@ -20,12 +20,8 @@ class WorkspaceSerializer(serializers.ModelSerializer):
 
 
 class MembershipSerializer(serializers.ModelSerializer):
-    user = serializers.SlugRelatedField(
-        slug_field="username", queryset=User.objects.all()
-    )
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
+    user = serializers.SlugRelatedField(slug_field="username", queryset=User.objects.all())
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
 
     class Meta:
         model = Membership
@@ -58,9 +54,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
 
 class ProjectSerializer(serializers.ModelSerializer):
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
 
     class Meta:
         model = Project
@@ -68,12 +62,8 @@ class ProjectSerializer(serializers.ModelSerializer):
 
 
 class AssetSerializer(serializers.ModelSerializer):
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
-    project = serializers.PrimaryKeyRelatedField(
-        queryset=Project.objects.all(), allow_null=True, required=False
-    )
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
+    project = serializers.PrimaryKeyRelatedField(queryset=Project.objects.all(), allow_null=True, required=False)
 
     # Human-friendly display of kind
     kind_display = serializers.CharField(source="get_kind_display", read_only=True)
@@ -113,9 +103,7 @@ class AssetSerializer(serializers.ModelSerializer):
 
 
 class MaintenanceTaskSerializer(serializers.ModelSerializer):
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
 
     class Meta:
         model = MaintenanceTask
@@ -130,9 +118,7 @@ class MaintenanceTaskSerializer(serializers.ModelSerializer):
 
 
 class WorkOrderSerializer(serializers.ModelSerializer):
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
     assigned_to = serializers.SlugRelatedField(
         slug_field="username",
         queryset=User.objects.all(),
@@ -162,9 +148,7 @@ class WorkOrderSerializer(serializers.ModelSerializer):
 
 
 class ActivityInstanceSerializer(serializers.ModelSerializer):
-    workspace = serializers.SlugRelatedField(
-        slug_field="slug", queryset=Workspace.objects.all()
-    )
+    workspace = serializers.SlugRelatedField(slug_field="slug", queryset=Workspace.objects.all())
     performed_by = serializers.SlugRelatedField(
         slug_field="username",
         queryset=User.objects.all(),

@@ -244,9 +244,7 @@ def test_activityinstance_set_null_on_workorder_delete(workspace):
 
 
 @pytest.mark.django_db
-def test_set_null_on_user_delete_for_assigned_and_performed(
-    workspace, user, another_user
-):
+def test_set_null_on_user_delete_for_assigned_and_performed(workspace, user, another_user):
     asset = _create_asset(workspace)
     task = MaintenanceTask.objects.create(
         workspace=workspace,

@@ -22,26 +22,16 @@ class APITestSetup(TestCase):
     def setUp(self):
         """Set up test data for API tests."""
         # Create users
-        self.staff_user = User.objects.create_user(
-            username="staff_user", password="testpass123", is_staff=True
-        )
-        self.manager_user = User.objects.create_user(
-            username="manager_user", password="testpass123"
-        )
-        self.viewer_user = User.objects.create_user(
-            username="viewer_user", password="testpass123"
-        )
-        self.non_member_user = User.objects.create_user(
-            username="non_member", password="testpass123"
-        )
+        self.staff_user = User.objects.create_user(username="staff_user", password="testpass123", is_staff=True)
+        self.manager_user = User.objects.create_user(username="manager_user", password="testpass123")
+        self.viewer_user = User.objects.create_user(username="viewer_user", password="testpass123")
+        self.non_member_user = User.objects.create_user(username="non_member", password="testpass123")
 
         # Create or reuse maintenance_manager group and add manager_user
         # NOTE: accounts.signals.create_maintenance_groups already creates
         #       "maintenance_manager" on post_migrate, so we must NOT use
         #       Group.objects.create() here or we'll hit a UNIQUE constraint.
-        self.maintenance_manager_group, _ = Group.objects.get_or_create(
-            name="maintenance_manager"
-        )
+        self.maintenance_manager_group, _ = Group.objects.get_or_create(name="maintenance_manager")
         self.manager_user.groups.add(self.maintenance_manager_group)
 
         # Create workspaces
@@ -49,12 +39,8 @@ class APITestSetup(TestCase):
         self.workspace2 = Workspace.objects.create(name="Test Workspace 2", slug="ws2")
 
         # Create memberships
-        Membership.objects.create(
-            user=self.manager_user, workspace=self.workspace1, role="manager"
-        )
-        Membership.objects.create(
-            user=self.viewer_user, workspace=self.workspace1, role="viewer"
-        )
+        Membership.objects.create(user=self.manager_user, workspace=self.workspace1, role="manager")
+        Membership.objects.create(user=self.viewer_user, workspace=self.workspace1, role="viewer")
 
         # Create API client
         self.client = APIClient()
@@ -88,17 +74,13 @@ class WorkspaceAPITest(APITestSetup):
         Viewer users cannot create workspaces (write requires maintenance_manager or staff).  # noqa: E501
         """
         self.client.force_authenticate(user=self.viewer_user)
-        response = self.client.post(
-            "/api/workspaces/", {"name": "New Workspace", "slug": "new-ws"}
-        )
+        response = self.client.post("/api/workspaces/", {"name": "New Workspace", "slug": "new-ws"})
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
     def test_manager_can_create_workspace(self):
         """Manager users in maintenance_manager group can create workspaces."""
         self.client.force_authenticate(user=self.manager_user)
-        response = self.client.post(
-            "/api/workspaces/", {"name": "New Workspace", "slug": "new-ws"}
-        )
+        response = self.client.post("/api/workspaces/", {"name": "New Workspace", "slug": "new-ws"})
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["name"], "New Workspace")
 
@@ -111,12 +93,8 @@ class AssetAPITest(APITestSetup):
         super().setUp()
         self.form_factor = FormFactor.objects.create(name="Desktop", slug="desktop")
         self.os = OS.objects.create(name="Ubuntu", version="22.04", slug="ubuntu-2204")
-        self.app1 = Application.objects.create(
-            name="Docker", version="24.0", slug="docker-240"
-        )
-        self.project = Project.objects.create(
-            workspace=self.workspace1, name="Test Project", slug="test-proj"
-        )
+        self.app1 = Application.objects.create(name="Docker", version="24.0", slug="docker-240")
+        self.project = Project.objects.create(workspace=self.workspace1, name="Test Project", slug="test-proj")
         self.asset = Asset.objects.create(
             workspace=self.workspace1,
             project=self.project,
@@ -201,9 +179,7 @@ class WorkOrderAPITest(APITestSetup):
             kind="SRV",
             form_factor=self.form_factor,
         )
-        self.task = MaintenanceTask.objects.create(
-            workspace=self.workspace1, name="Monthly Check", cadence="monthly"
-        )
+        self.task = MaintenanceTask.objects.create(workspace=self.workspace1, name="Monthly Check", cadence="monthly")
         self.work_order = WorkOrder.objects.create(
             workspace=self.workspace1,
             asset=self.asset,
@@ -249,9 +225,7 @@ class WorkOrderAPITest(APITestSetup):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(len(response.data["results"]), 2)
         # Most recent due date should be first (descending order)
-        self.assertGreater(
-            response.data["results"][0]["due"], response.data["results"][1]["due"]
-        )
+        self.assertGreater(response.data["results"][0]["due"], response.data["results"][1]["due"])
 
 
 class ActivityInstanceAPITest(APITestSetup):

@@ -36,9 +36,7 @@ class CustomUserSignUpViewTest(TestCase):
         # Test that the form's class is `CustomUserCreationForm`.
         self.assertEqual(response.context["form"].__class__, CustomUserCreationForm)
         # Test that the form's class name is the string `CustomUserCreationForm`.
-        self.assertEqual(
-            response.context["form"].__class__.__name__, "CustomUserCreationForm"
-        )
+        self.assertEqual(response.context["form"].__class__.__name__, "CustomUserCreationForm")
 
     def test_redirects_to_login_page_on_success(self):
         """

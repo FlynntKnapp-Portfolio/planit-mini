@@ -176,7 +176,9 @@ pytest-django normally allows this host by itself. Check that the test uses the 
 Drop into a debugger in a test:
 
 ```python
-import pdb; pdb.set_trace()
+import pdb
+
+pdb.set_trace()
 ```
 
 Or use pytest’s built-in `--pdb`:

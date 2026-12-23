@@ -9,19 +9,24 @@ from core.models import Membership, Workspace
 from work.models import ActivityInstance, MaintenanceTask, WorkOrder
 
 from .permissions import IsAuthenticatedReadOnlyOrManager
-from .serializers import (ActivityInstanceSerializer, ApplicationSerializer,
-                          AssetSerializer, FormFactorSerializer,
-                          MaintenanceTaskSerializer, MembershipSerializer,
-                          OSSerializer, ProjectSerializer, WorkOrderSerializer,
-                          WorkspaceSerializer)
+from .serializers import (
+    ActivityInstanceSerializer,
+    ApplicationSerializer,
+    AssetSerializer,
+    FormFactorSerializer,
+    MaintenanceTaskSerializer,
+    MembershipSerializer,
+    OSSerializer,
+    ProjectSerializer,
+    WorkOrderSerializer,
+    WorkspaceSerializer,
+)
 
 # ---------- FilterSets ----------
 
 
 class AssetFilter(filters.FilterSet):
-    warranty_expires__lt = filters.DateFilter(
-        field_name="warranty_expires", lookup_expr="lt"
-    )
+    warranty_expires__lt = filters.DateFilter(field_name="warranty_expires", lookup_expr="lt")
     name__icontains = filters.CharFilter(field_name="name", lookup_expr="icontains")
 
     class Meta:
@@ -180,9 +185,9 @@ class ProjectViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
 
 
 class AssetViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
-    queryset = Asset.objects.select_related(
-        "workspace", "project", "form_factor", "os"
-    ).prefetch_related("applications")
+    queryset = Asset.objects.select_related("workspace", "project", "form_factor", "os").prefetch_related(
+        "applications"
+    )
     serializer_class = AssetSerializer
     permission_classes = [IsAuthenticatedReadOnlyOrManager]
     filter_backends = [
@@ -219,9 +224,7 @@ class MaintenanceTaskViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
 
 
 class WorkOrderViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
-    queryset = WorkOrder.objects.select_related(
-        "workspace", "asset", "task", "assigned_to", "requested_by"
-    )
+    queryset = WorkOrder.objects.select_related("workspace", "asset", "task", "assigned_to", "requested_by")
     serializer_class = WorkOrderSerializer
     permission_classes = [IsAuthenticatedReadOnlyOrManager]
     filter_backends = [
@@ -244,9 +247,7 @@ class WorkOrderViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
 
 
 class ActivityInstanceViewSet(WorkspaceScopedMixin, viewsets.ModelViewSet):
-    queryset = ActivityInstance.objects.select_related(
-        "workspace", "work_order", "asset", "performed_by"
-    )
+    queryset = ActivityInstance.objects.select_related("workspace", "work_order", "asset", "performed_by")
     serializer_class = ActivityInstanceSerializer
     permission_classes = [IsAuthenticatedReadOnlyOrManager]
     filter_backends = [
