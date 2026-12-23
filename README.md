@@ -68,7 +68,7 @@ uv run manage.py seed_demo_data
 DJANGO_DEBUG=true uv run manage.py runserver
 ```
 
-Then open <http://localhost:8000/>. The demo users are `tiny`, `viewer` and `manager`, with the password `devpassword`. Never load demo data on a real server.
+Then open <http://localhost:8000/>. The demo users are `tiny`, `alice` and `bob`, with the password `devpassword`. Never load demo data on a real server.
 
 ## Run it with Docker
 
