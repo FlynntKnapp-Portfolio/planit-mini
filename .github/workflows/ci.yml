@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+  # Every Monday, to catch newly announced security problems in packages.
+  schedule:
+    - cron: "17 10 * * 1"
+  workflow_dispatch:
+
+# Tests only. Nothing here may change the repository.
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces an older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests and lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-only@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Install packages
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Formatting
+        run: uv run ruff format --check .
+      - name: Missing migrations
+        run: uv run manage.py makemigrations --check --dry-run
+      - name: Tests on Postgres, with the real migrations
+        run: uv run pytest --migrations --cov
+
+  security:
+    name: Known security problems
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: List the exact package versions
+        run: uv export --locked --no-emit-project --output-file requirements.txt
+      - name: Check them
+        run: uvx pip-audit --requirement requirements.txt --disable-pip
+
+  image:
+    name: Docker image (ARM, like a Raspberry Pi)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      SITE: staging.planit.example
+    steps:
+      - uses: actions/checkout@v7
+      - name: Write server settings
+        run: |
+          {
+            echo "COMPOSE_FILE=compose.yml:compose.prod.yml"
+            echo "COMPOSE_PROJECT_NAME=planit-ci"
+            echo "TRAEFIK_HOST=$SITE"
+            echo "SECRET_KEY=$(openssl rand -hex 32)"
+          } > .env
+          docker network create edge
+      - name: Build
+        run: docker compose build web worker
+      - name: Start, and wait until healthy
+        run: docker compose up --detach --wait --wait-timeout 180 web worker
+      - name: Open some pages
+        run: |
+          for page in /health/ /accounts/login/ /static/admin/css/base.css /static/css/tailwind.css; do
+            docker compose exec -T web curl --fail --silent --show-error --output /dev/null \
+              --write-out "$page %{http_code}\n" \
+              --header "Host: $SITE" --header "X-Forwarded-Proto: https" \
+              "http://localhost:8000$page"
+          done
+      - name: Show the logs
+        if: always()
+        run: docker compose logs --no-color --tail 100

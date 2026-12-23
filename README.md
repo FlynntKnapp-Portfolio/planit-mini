@@ -1,5 +1,7 @@
 # Plan-It Mini
 
+[![CI](https://github.com/FlynntKnapp-Portfolio/planit-mini/actions/workflows/ci.yml/badge.svg)](https://github.com/FlynntKnapp-Portfolio/planit-mini/actions/workflows/ci.yml)
+
 Plan-It Mini is a small, focused maintenance planner for home labs and small fleets.
 
 You’ll define assets (Pis, servers, laptops), attach maintenance templates (monthly OS patches, weekly backup verification), generate scheduled work orders, and capture completion evidence as activities.
@@ -89,7 +91,10 @@ With [just](https://just.systems/) installed, `just` lists shortcuts for all of 
 uv run pytest
 uv run pytest --cov
 uv run ruff check .
+uv run ruff format .
 ```
+
+Every push also runs these on GitHub, checks packages for known security problems, and builds and starts the Docker image on ARM.
 
 ## Run it on a server
 
