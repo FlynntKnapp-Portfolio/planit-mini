@@ -261,19 +261,19 @@ To test the API in development:
 
 1. Start the development server:
    ```bash
-   pipenv run python manage.py runserver
+   DJANGO_DEBUG=true uv run manage.py runserver
    ```
 
 2. Access the browsable API at `http://localhost:8000/api/`
 
 3. Create a test user:
    ```bash
-   pipenv run python manage.py createsuperuser
+   uv run manage.py createsuperuser
    ```
 
 ## Testing
 
 Run the API tests:
 ```bash
-pipenv run pytest api/tests.py -v
+uv run pytest api -v
 ```

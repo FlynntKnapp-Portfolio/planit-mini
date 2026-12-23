@@ -6,15 +6,15 @@ This guide shows developers how to run and work with tests in the `planit-mini` 
 
 ## 1. What You’ll Do Most Often
 
-### 1.1. Activate the environment
+### 1.1. Install the packages
 
-From the project root (where `Pipfile` lives):
+From the project root (where `pyproject.toml` lives):
 
 ```bash
-pipenv shell
-````
+uv sync
+```
 
-If you’re not using Pipenv, just make sure your virtualenv is active and all dev deps are installed.
+Put `uv run` in front of the `pytest` commands below, for example `uv run pytest`.
 
 ### 1.2. Run the full test suite
 
@@ -24,11 +24,9 @@ From the project root:
 pytest
 ```
 
-* Uses the project’s `pytest.ini` configuration.
-* By default this will:
-
-  * Use the configured Django settings module (usually something like `config.settings.dev`).
-  * Auto-discover tests in `tests/` and in each app’s `tests` module.
+* Uses the `[tool.pytest.ini_options]` settings in `pyproject.toml`.
+* Uses SQLite unless `DATABASE_URL` is set. With Docker, `just test` runs the tests against Postgres.
+* Finds files named `test_*.py`. A test file with any other name is skipped without a warning.
 
 ### 1.3. Run tests for a single app
 
@@ -60,26 +58,11 @@ This is extremely useful while iterating on one failing test.
 
 ## 2. Things You’ll Need Sometimes
 
-### 2.1. Using different Django settings
-
-If you want to run tests with a different settings module:
-
-**Option A – via `--ds` flag:**
+### 2.1. Running the tests against Postgres
 
 ```bash
-pytest --ds=config.settings.test
-pytest --ds=config.settings.dev
-pytest --ds=config.settings.prod
+DATABASE_URL=postgres://user:password@localhost:5432/dbname uv run pytest --create-db
 ```
-
-**Option B – via environment variable:**
-
-```bash
-export DJANGO_SETTINGS_MODULE=config.settings.test
-pytest
-```
-
-(Use the appropriate module names for your `dev.py`, `test.py`, and `prod.py`.)
 
 ---
 
@@ -170,7 +153,7 @@ If you see something like:
 
 > Invalid HTTP_HOST header: 'testserver'. You may need to add 'testserver' to ALLOWED_HOSTS.
 
-Add `"testserver"` to `ALLOWED_HOSTS` in the appropriate settings (usually `config/settings/dev.py` or `test.py`) so tests that use the Django test client work correctly.
+pytest-django normally allows this host by itself. Check that the test uses the `client` fixture or Django’s `TestCase`.
 
 ---
 
@@ -208,7 +191,7 @@ Pytest will open a debugger when a test fails.
 
 ### 3.4. Markers (slow / e2e / etc.)
 
-If there are custom markers defined in `pytest.ini` (for example: `slow`, `e2e`, `integration`), you can:
+If there are custom markers defined in `pyproject.toml` (for example: `slow`, `e2e`, `integration`), you can:
 
 * Run only marked tests:
 
@@ -223,7 +206,7 @@ If there are custom markers defined in `pytest.ini` (for example: `slow`, `e2e`,
   pytest -m "not slow"
   ```
 
-If pytest complains about “unknown marker”, add the marker to `pytest.ini` under `markers =` (or remove it from the test).
+If pytest complains about “unknown marker”, add the marker to `pyproject.toml` under `[tool.pytest.ini_options]`, in `markers` (or remove it from the test).
 
 ---
 
@@ -252,9 +235,9 @@ pytest -q
 
 You should see tests being collected and run. If not:
 
-* Confirm you’re in the right directory (where `pytest.ini` lives).
-* Confirm your virtualenv is active and pytest is installed.
-* Check that `pytest.ini` doesn’t point to a non-existent Django settings module.
+* Confirm you’re in the right directory (where `pyproject.toml` lives).
+* Run `uv sync` to make sure pytest is installed.
+* Check the file name starts with `test_`.
 
 ---
 

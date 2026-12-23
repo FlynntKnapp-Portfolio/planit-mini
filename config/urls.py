@@ -1,26 +1,16 @@
-"""config URL Configuration
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/4.0/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
-
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.http import JsonResponse
+from django.urls import include
+from django.urls import path
 from django.views.generic.base import TemplateView
-from rest_framework.routers import DefaultRouter
 
 from api import views as api_views
-from config.settings.base import THE_SITE_NAME
+from config import __version__
+from config.views import VersionView
+from health_check.views import HealthCheckView
+from rest_framework.routers import DefaultRouter
 
 router = DefaultRouter()
 router.register(r"workspaces", api_views.WorkspaceViewSet, basename="workspace")
@@ -42,18 +32,45 @@ router.register(
     basename="activityinstance",
 )
 
+
+def version(request):
+    return JsonResponse({"version": f"{__version__}"})
+
+
 urlpatterns = [
     path(
         "",
         TemplateView.as_view(
             template_name="home.html",
-            extra_context={"the_site_name": THE_SITE_NAME},
+            extra_context={"the_site_name": settings.THE_SITE_NAME},
         ),
         name="home",
     ),
-    path("admin/doc/", include("django.contrib.admindocs.urls")),
-    path("admin/", admin.site.urls),
+    # Must come before the admin, which answers everything under its own path.
+    path(f"{settings.ADMIN_URL}doc/", include("django.contrib.admindocs.urls")),
+    path(settings.ADMIN_URL, admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("accounts/", include("django.contrib.auth.urls")),
     path("api/", include(router.urls)),
+    path("apis/version/", version, name="version"),
+    path("version.txt", VersionView.as_view()),
+    path(
+        "health/",
+        # We only enable the Database check here. django-health-check 4.x also
+        # ships Cache, DNS, Mail, and Storage checks, which we intentionally leave
+        # off. The Django-Q2 worker is health-checked separately by
+        # healthcheck-worker.sh (checks its `manage worker worker` process), not
+        # via a health_check backend.
+        HealthCheckView.as_view(
+            checks=[
+                "health_check.Database",
+            ]
+        ),
+    ),
 ]
+
+if settings.DEBUG:
+    urlpatterns += [
+        path("__reload__/", include("django_browser_reload.urls")),
+    ]
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

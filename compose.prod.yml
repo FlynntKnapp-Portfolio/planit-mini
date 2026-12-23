@@ -1,0 +1,61 @@
+# Server setup (STAGING and PRODUCTION), layered on top of compose.yml.
+# Turn on per clone with COMPOSE_FILE=compose.yml:compose.prod.yml in .env.
+#
+# Unlike local development, the containers do not use the source folder: they run
+# the image exactly as it was built. After `git pull`, run `docker compose build`.
+# Needs Docker Compose 2.24.4 or newer for !reset and !override.
+x-server-environment: &server-environment
+  DJANGO_DEBUG: "false"
+  SECRET_KEY: "${SECRET_KEY:?set SECRET_KEY in .env}"
+  # localhost is for the health check inside the container.
+  ALLOWED_HOSTS: "${TRAEFIK_HOST:?set TRAEFIK_HOST in .env},localhost"
+  CSRF_TRUSTED_ORIGINS: "https://${TRAEFIK_HOST}"
+  SECURE_COOKIES: "true"
+  SECURE_HSTS_SECONDS: "3600"
+
+services:
+  db:
+    restart: unless-stopped
+    volumes: !override
+      - postgres-data:/var/lib/postgresql/data/
+
+  # Styles are built into the image, so the watcher is not needed.
+  tailwind:
+    profiles: [ "dev" ]
+
+  utility:
+    environment: *server-environment
+    volumes: !reset []
+
+  web:
+    command: [ "/src/start-web.sh" ]
+    environment: *server-environment
+    restart: unless-stopped
+    volumes: !reset []
+    # Reached only through Traefik, never on a port of its own.
+    ports: !reset []
+    networks:
+      - default
+      - edge
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=edge"
+      # https://TRAEFIK_HOST/ (certificate from homelab-traefik's make-certs.sh)
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls=true"
+      # http://TRAEFIK_HOST/ only sends the browser to the https address.
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.rule=Host(`${TRAEFIK_HOST}`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.entrypoints=web"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.middlewares=${COMPOSE_PROJECT_NAME}-to-https"
+      - "traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-to-https.redirectscheme.scheme=https"
+      - "traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8000"
+
+  worker:
+    environment: *server-environment
+    restart: unless-stopped
+    volumes: !reset []
+
+networks:
+  edge:
+    external: true

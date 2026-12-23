@@ -8,32 +8,6 @@ The assets, work orders, admin and REST API are built. It is now being extended 
 
 ---
 
-## Table of Contents
-
-- [Project Status](#project-status)
-- [Features](#features)
-  - [What’s already implemented](#whats-already-implemented)
-  - [Planned roadmap](#planned-roadmap)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Local setup](#local-setup)
-  - [Running the app](#running-the-app)
-  - [Running tests & linting](#running-tests--linting)
-- [Configuration](#configuration)
-  - [Environment variables](#environment-variables)
-  - [Database & Celery](#database--celery)
-- [CI / CD](#ci--cd)
-- [Deployment](#deployment)
-  - [Heroku](#heroku)
-  - [Future: Docker & Raspberry Pi](#future-docker--raspberry-pi)
-- [Roadmap](#roadmap)
-- [License](#license)
-- [Acknowledgements](#acknowledgements)
-
----
-
 ## Project Status
 
 **Status:** in active development.
@@ -47,350 +21,111 @@ Working today:
 
 Known gaps are listed under [Planned roadmap](#planned-roadmap).
 
----
-
-## Features
-
-### What’s already implemented
-
-**Core framework**
-
-- Django project scaffolded from `DjangoStarter-heroku`.
-- Settings split:
-  - `config/settings/base.py` – shared config, REST framework, Celery, S3, logging.
-  - `config/settings/dev.py` – SQLite dev DB, `DEBUG=True`, console email, static files.
-  - `config/settings/prod.py` – hardened for Heroku (secure headers, WhiteNoise, Postgres from `DATABASE_URL`, `SECRET_KEY` from env).
-
-**Auth & accounts**
-
-- Custom user model: `accounts.CustomUser` extending `AbstractUser` with:
-  - `registration_accepted` boolean flag for moderation.
-- Auth views & URLs:
-  - Signup, login, update, and detail views using class-based views.
-  - `accounts/urls.py` overriding login/signup and wiring to Django’s built-in auth URLs.
-- Admin integration:
-  - Custom `CustomUserAdmin` registering `CustomUser`.
-  - Additional “Moderator Permissions” fieldset exposing `registration_accepted`.
-  - `list_display` and `list_filter` tuned for moderation.
-
-**Shared building blocks**
-
-- `base/models.py`:
-  - `CreatedUpdatedBase` – reusable abstract base model with `created`/`updated` timestamps.
-  - Abstract `Note` model – `title`, `content`, `url`, `main_image`, and helper `display_content()` for admin previews.
-- `THE_SITE_NAME` in settings (`"Plan-It Mini"`) used in templates and views.
-
-**Celery & scheduling**
-
-- `config/celery.py`:
-  - Configured Celery app with timezone awareness.
-  - Autodiscovery of `tasks.py` within installed apps.
-  - `django_celery_beat` as beat scheduler (database-backed).
-- Celery broker/result backend configured via:
-  - `REDIS_URL` or `REDISCLOUD_URL`, with a local Redis default fallback.
-
-**Environment & seeding**
-
-- `.env.example` includes:
-  - `SECRET_KEY`, `ENVIRONMENT`, `MAINTENANCE_MODE`.
-  - `ALLOWED_HOSTS`, `DATABASE_URL` (Heroku-style Postgres URL).
-  - Email/SMTP values.
-  - AWS S3 configuration.
-  - Redis/Celery configuration (`REDIS_URL`, `REDISCLOUD_URL`, `CELERY_TASK_ALWAYS_EAGER`).
-  - Seed user env vars (`DJANGO_SU_*`, `DJANGO_USER_*`).
-- Management command: `accounts/management/commands/create_user.py`
-  - `python manage.py create_user`
-  - Creates or updates a superuser and/or regular user from `.env`.
-  - Perfect for local bootstrap and CI.
-
-**Tooling & CI**
-
-- **Pipenv**: `Pipfile` with:
-  - Django, DRF, Celery, `django-storages`, `django-celery-beat`.
-  - `gunicorn`, `whitenoise`, `psycopg2-binary`, `coverage`, `python-dotenv`, `isort`, `flake8`, `black`.
-- **Makefile** with convenience targets:
-  - `run`, `runserver`, `test`, `coverage`, `lint`, `clean`,
-  - `makemigrations`, `migrate`, `makemigrate`,
-  - `seed`, `createuser`, `superuser`, `delete_db`, `resetdb`, `shell`, `help`.
-- **Linting**:
-  - `.flake8` with `max-line-length=88`.
-  - `make lint` runs `isort` in check-only mode as a starting point.
-- **CircleCI**:
-  - `.circleci/config.yml` using `cimg/python:3.12`.
-  - Steps: install pipenv, `pipenv install --dev`, run `flake8`, then coverage for `accounts` tests (with `--fail-under=80`).
-
-**Deployment prep**
-
-- `Procfile`:
-  - `web: gunicorn config.wsgi`
-  - `release: python manage.py migrate accounts && python manage.py migrate`
-- `config/utils.py`: helper to parse Heroku-style `DATABASE_URL` into Postgres config for `prod.py`.
-
-### Planned roadmap
+## Planned roadmap
 
 In order:
 
-1. Move onto a Docker-based project template and current package versions.
-2. Self-hosted CI/CD, deploying to a Raspberry Pi.
-3. Tighter access rules for workspaces and the API.
-4. Tickets for any maintenance or development work.
-5. Richer device records, software versions per device, and services.
-6. Recurring maintenance that creates its own tickets.
-7. A dashboard and phone-friendly pages.
-
----
+1. Self-hosted CI/CD, deploying to a Raspberry Pi.
+2. Tighter access rules for workspaces and the API.
+3. Tickets for any maintenance or development work.
+4. Richer device records, software versions per device, and services.
+5. Recurring maintenance that creates its own tickets.
+6. A dashboard and phone-friendly pages.
 
 ## Tech Stack
 
-- **Language:** Python 3.12
-- **Web framework:** Django
-- **API layer:** Django REST Framework (see `docs/API.md`)
-- **Task queue:** Celery
-- **Scheduling:** `django-celery-beat`
-- **Cache/broker:** Redis
-- **Storage (optional):** AWS S3 via `django-storages`
-- **Database:**
-  - Dev: SQLite (via `dev.py`)
-  - Prod: Postgres (Heroku-style `DATABASE_URL` parsed in `prod.py`)
-- **Web server:** gunicorn (Heroku-style deployment)
-- **CI:** CircleCI
-- **Env management:** pipenv, `python-dotenv`
+- **Python 3.14**, **Django 6.1**, Django REST Framework
+- **PostgreSQL 17** in Docker; SQLite for quick local runs
+- **Django-Q2** for background jobs (stored in the database, no Redis needed)
+- **Gunicorn** and **WhiteNoise**, behind Traefik for HTTPS
+- **Tailwind CSS**, **uv**, **ruff**, **pytest**, **Docker Compose**, **just**
 
----
+The project layout comes from [django-startproject](https://github.com/jefftriplett/django-startproject) by Jeff Triplett (BSD 3-Clause, see `licenses/`).
 
 ## Project Structure
 
-High-level structure:
+```text
+accounts/    Custom user model, sign-up and login
+api/         REST API: serializers, views, permissions
+assets/      Devices, form factors, operating systems, applications, projects
+base/        Shared helpers and abstract models
+config/      Settings, URLs, health and version pages
+core/        Workspaces, memberships and demo data
+work/        Maintenance tasks, work orders and activities
+frontend/    Icons and built CSS
+tailwind/    CSS source
+templates/   Shared pages
+```
+
+## Run it without Docker
+
+Needs only [uv](https://docs.astral.sh/uv/), which also installs Python 3.14. Uses a local SQLite file.
+
+```bash
+uv sync
+uv run manage.py migrate
+uv run manage.py seed_demo_data
+DJANGO_DEBUG=true uv run manage.py runserver
+```
+
+Then open <http://localhost:8000/>. The demo users are `tiny`, `alice` and `bob`, with the password `devpassword`. Never load demo data on a real server.
+
+## Run it with Docker
+
+Closest to the real thing: Postgres, web server, background worker and Tailwind.
+
+```bash
+cp .env-dist .env
+docker compose build
+docker compose up --detach
+docker compose run --rm utility uv run -m manage seed_demo_data
+```
+
+With [just](https://just.systems/) installed, `just` lists shortcuts for all of these.
+
+## Tests and lint
+
+```bash
+uv run pytest
+uv run pytest --cov
+uv run ruff check .
+```
+
+## Run it on a server
+
+`compose.prod.yml` adds the server setup: debug off, secure cookies, Gunicorn, automatic restarts and Traefik labels. It needs Docker Compose 2.24.4 or newer and a Traefik on the same host with an external Docker network called `edge`.
+
+Put this in `.env` next to `compose.yml`, with your own values:
 
 ```text
-planit-mini/
-├─ accounts/            # Custom user model, forms, views, admin, create_user command
-├─ assets/              # Asset models & admin
-├─ work/                # Maintenance task, work order and activity models & admin
-├─ api/                 # REST API: serializers, views, permissions
-├─ base/                # Shared abstract models (CreatedUpdatedBase, Note)
-├─ core/                # Workspaces, memberships and demo data
-├─ config/
-│  ├─ settings/
-│  │  ├─ base.py
-│  │  ├─ dev.py
-│  │  └─ prod.py
-│  ├─ celery.py
-│  ├─ urls.py
-│  └─ utils.py
-├─ templates/
-│  └─ home.html         # Minimal home template using THE_SITE_NAME
-├─ .circleci/
-│  └─ config.yml
-├─ .env.example
-├─ Makefile
-├─ Pipfile
-├─ Procfile
-├─ TODO.md
-└─ manage.py
+COMPOSE_FILE=compose.yml:compose.prod.yml
+COMPOSE_PROJECT_NAME=planit-staging
+TRAEFIK_HOST=staging.planit.pit
+SECRET_KEY=<a long random value>
 ```
 
----
-
-## Getting Started
-
-### Prerequisites
-
-* Python **3.12**
-* `pip` and `pipenv`
-* A running Redis instance (optional for local development; Celery falls back to `redis://localhost:6379/0`)
-
-### Local setup
-
-```bash
-# Clone the repo
-git clone https://github.com/FlynntKnapp-Portfolio/planit-mini.git
-cd planit-mini
-
-# Install dependencies
-pipenv install --dev
-
-# Create a local .env based on the example
-cp .env.example .env
-# Edit .env and set at least SECRET_KEY and DATABASE_URL for prod usage later
-```
-
-By default, `manage.py` and `config/celery.py` use:
-
-```bash
-DJANGO_SETTINGS_MODULE=config.settings.dev
-```
-
-which is backed by SQLite and `DEBUG=True`.
-
-### Running the app
-
-Using the Makefile helpers:
-
-```bash
-# Activate virtualenv
-pipenv shell
-
-# Apply migrations (dev)
-make makemigrate
-make migrate
-
-# Create users from .env
-make createuser
-
-# Run the dev server
-make run
-# or
-python manage.py runserver
-```
-
-Then visit: [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-
-Admin is at: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
-
-### Running tests & linting
-
-The test suite uses pytest: `pipenv run pytest`.
-
-```bash
-# Lint imports (isort dry-run)
-make lint
-
-# Run Django tests
-make test
-
-# Run tests with coverage
-make coverage
-```
-
-CircleCI currently runs a subset: flake8 + coverage for the `accounts` app.
-
----
-
-## Configuration
-
-### Environment variables
-
-See `.env.example` for full documentation. Core ones:
-
-**Core Django**
-
-* `SECRET_KEY` – **required in production** (prod settings use `os.environ["SECRET_KEY"]`).
-* `ENVIRONMENT` – e.g., `development`, `production`.
-* `MAINTENANCE_MODE` – currently not used in settings; reserved for future maintenance banners.
-
-**Hosts / deployment**
-
-* `ALLOWED_HOSTS` – comma-separated; used in `prod.py`.
-
-**Database**
-
-* `DATABASE_URL` – Heroku-style Postgres URL, used by `get_database_config_variables` in `prod.py`.
-
-**Email**
-
-* `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`.
-
-**AWS S3 (optional)**
-
-* `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_STORAGE_BUCKET_NAME`.
-
-**Redis / Celery**
-
-* `REDIS_URL` – primary Redis URL for Celery.
-* `REDISCLOUD_URL` – alternate provider (fallback).
-* `CELERY_TASK_ALWAYS_EAGER` – parsed in `base.py` for test/dev behavior.
-
-**Seed users (for `create_user` command)**
-
-* `DJANGO_SU_NAME`, `DJANGO_SU_EMAIL`, `DJANGO_SU_PASSWORD`.
-* `DJANGO_USER_NAME`, `DJANGO_USER_EMAIL`, `DJANGO_USER_PASSWORD`.
-* `DJANGO_USER_ACCEPTED`, `DJANGO_USER_IS_STAFF`.
-
-### Database & Celery
-
-Dev DB is SQLite, defined in `config/settings/dev.py`.
-
-Prod DB is Postgres, defined in `config/settings/prod.py` via:
-
-```python
-from config.utils import get_database_config_variables
-
-database_config_variables = get_database_config_variables(os.environ.get("DATABASE_URL"))
-```
-
-Celery broker/result backend are configured in `base.py` using `REDIS_URL` / `REDISCLOUD_URL`.
-
----
-
-## CI / CD
-
-CI is handled by CircleCI via `.circleci/config.yml`:
-
-* Uses `cimg/python:3.12`.
-* Steps:
-
-  * Upgrade pip, install `pipenv`.
-  * `pipenv install --dev`.
-  * `pipenv run flake8 .`
-  * `pipenv run coverage run` for `accounts` tests, with `--fail-under=80`.
-  * `pipenv run coverage report`.
-
-Future work (see `TODO.md`):
-
-* Add Postgres + Redis services for integration tests.
-* Switch to `pytest` and full-project coverage.
-* Upload `coverage.xml` as an artifact.
-
----
-
-## Deployment
-
-### Heroku
-
-Prod settings are written with Heroku in mind:
-
-* `DEBUG=False`
-* `ALLOWED_HOSTS` from env.
-* Security headers (`SECURE_*`, `X_FRAME_OPTIONS`, `REFERRER_POLICY`).
-* WhiteNoise middleware and `STATIC_ROOT`.
-
-Current steps you’ll eventually take:
-
-1. Create a Heroku app.
-2. Add **Heroku Postgres** and **Heroku Redis**.
-3. Set config vars:
-   `SECRET_KEY`, `DATABASE_URL`, `REDIS_URL`/`REDISCLOUD_URL`, `DJANGO_SETTINGS_MODULE=config.settings.prod`.
-4. Add `runtime.txt` (`python-3.12.x`) and a `requirements.txt` exported from Pipenv.
-5. Push to Heroku and run migrations.
-
-Celery worker and beat entries will be added to `Procfile` once tasks exist:
-
-```procfile
-worker: celery -A config worker -l info
-beat: celery -A config beat -l info
-```
-
-### Future: Docker & Raspberry Pi
-
-The roadmap includes:
-
-* Multi-stage `Dockerfile` + `docker-compose.yml` (web, worker, beat, postgres, redis).
-* Healthchecks and `.env.docker`.
-* Optional Pi self-host:
-
-  * systemd units for gunicorn, Celery worker, and beat.
-  * Reverse proxy + basic monitoring (`node_exporter` / `blackbox_exporter`).
-
----
-
-## Roadmap
-
-For a detailed, checkbox-level view of what’s done vs planned, see:
-
-- [`TODO.md`](./TODO.md)
-
-That file is kept in sync with the current implementation and serves as the sprint/feature tracker.
+`docker compose build` then `docker compose up --detach` starts it. Migrations run on every start.
+
+| Address | What |
+| --- | --- |
+| `/` | Home |
+| `/admin/` | Admin |
+| `/api/` | REST API, see [`docs/API.md`](./docs/API.md) |
+| `/health/` | `200` when the site and database work |
+| `/version.txt` | Running version |
+
+## Settings
+
+All optional, except the four server values above.
+
+| Name | Default | What |
+| --- | --- | --- |
+| `DATABASE_URL` | local SQLite file | Database. Compose sets it to its own Postgres |
+| `DJANGO_DEBUG` | `false` | Debug mode. Never on a server |
+| `WEB_PORT` | `8000` | Port for local Docker use |
+| `EMAIL_URL` | none | Mail server, needed for password reset emails |
+| `CACHE_URL` | in memory | Cache |
+| `SENTRY_DSN` | off | Error reporting |
 
 ---
 
@@ -398,13 +133,3 @@ That file is kept in sync with the current implementation and serves as the spri
 
 This project is licensed under the **GNU GPL-3.0** license.
 See the [`LICENSE`](./LICENSE) file for details.
-
----
-
-## Acknowledgements
-
-Plan-It Mini is built on top of the `DjangoStarter-heroku` template and owes a lot to:
-
-* Django & Django REST Framework
-* Celery & django-celery-beat
-* The broader open-source ecosystem around Django, Celery, and Redis
